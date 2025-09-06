@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>식수 계산 관리 시스템</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+        
+        .calendar-section {
+            flex: 1;
+            padding: 30px;
+            border-right: 2px solid #f0f0f0;
+        }
+        
+        .data-section {
+            flex: 1;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .month-nav {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .nav-btn {
+            background: #4facfe;
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-btn:hover {
+            background: #357abd;
+            transform: scale(1.1);
+        }
+        
+        .month-year {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #333;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            background: #e9ecef;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .calendar-day {
+            background: white;
+            padding: 15px 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-height: 60px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .calendar-day:hover {
+            background: #e3f2fd;
+            transform: scale(1.05);
+        }
+        
+        .calendar-day.selected {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .calendar-day.has-data {
+            background: #c8e6c9;
+            font-weight: bold;
+        }
+        
+        .calendar-day.has-data::after {
+            content: '●';
+            color: #4caf50;
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            font-size: 0.8rem;
+        }
+        
+        .day-header {
+            background: #6c757d;
+            color: white;
+            font-weight: bold;
+            padding: 10px 5px;
+        }
+        
+        .data-form {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .form-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .form-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .selected-date {
+            background: #4facfe;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .basic-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        
+        .form-group input {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .memo-section {
+            margin-top: 20px;
+        }
+        
+        .memo-section textarea {
+            padding: 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+            transition: border-color 0.3s ease;
+        }
+        
+        .memo-section textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+        
+        .ingredients-section {
+            margin-top: 25px;
+        }
+        
+        .ingredients-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .ingredients-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .add-ingredient-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+        
+        .add-ingredient-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .ingredient-item {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .ingredient-item:hover {
+            background: #e9ecef;
+        }
+        
+        .ingredient-item input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+        
+        .remove-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-btn:hover {
+            background: #c82333;
+            transform: scale(1.1);
+        }
+        
+        .recommendation {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 5px;
+            font-size: 0.85rem;
+            color: #856404;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            flex: 1;
+        }
+        
+        .btn-primary {
+            background: #4facfe;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #357abd;
+            transform: translateY(-2px);
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background: #138496;
+            transform: translateY(-2px);
+        }
+        
+        .export-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        
+        .export-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #333;
+        }
+        
+        .export-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .status-message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+        
+        .status-message.show {
+            transform: translateX(0);
+        }
+        
+        .status-message.success {
+            background: #28a745;
+        }
+        
+        .status-message.error {
+            background: #dc3545;
+        }
+        
+        .prediction-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            color: white;
+        }
+        
+        .prediction-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .prediction-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .prediction-subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .prediction-item {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .prediction-ingredient {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        
+        .prediction-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            font-size: 0.9rem;
+        }
+        
+        .prediction-stat {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 8px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .prediction-recommendation {
+            background: rgba(40, 167, 69, 0.3);
+            border: 1px solid rgba(40, 167, 69, 0.5);
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 10px;
+            font-weight: 600;
+            text-align: center;
+        }
+        
+        .preview-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+        
+        .preview-table th,
+        .preview-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        
+        .preview-table th {
+            background-color: #4facfe;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .preview-table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .calendar-section {
+                border-right: none;
+                border-bottom: 2px solid #f0f0f0;
+            }
+            
+            .basic-info {
+                grid-template-columns: 1fr;
+            }
+            
+            .ingredient-item {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            
+            .export-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🍽️ 식수 계산 관리 시스템</h1>
+            <p>효율적인 식재료 관리와 발주량 계산을 위한 스마트 솔루션</p>
+        </div>
+        
+        <div class="main-content">
+            <div class="calendar-section">
+                <div class="calendar-header">
+                    <div class="month-nav">
+                        <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+                        <div class="month-year" id="monthYear"></div>
+                        <button class="nav-btn" onclick="changeMonth(1)">›</button>
+                    </div>
+                </div>
+                <div class="calendar" id="calendar"></div>
+            </div>
+            
+            <div class="data-section">
+                <div class="data-form">
+                    <div class="form-header">
+                        <div class="form-title">📊 식수 데이터 입력</div>
+                        <div class="selected-date" id="selectedDate">날짜를 선택하세요</div>
+                    </div>
+                    
+                    <div class="basic-info">
+                        <div class="form-group">
+                            <label for="mealCount">식수 (명)</label>
+                            <input type="number" id="mealCount" placeholder="식수를 입력하세요" min="1">
+                        </div>
+                        <div class="form-group">
+                            <label for="mealType">식사 유형</label>
+                            <input type="text" id="mealType" placeholder="예: 점심, 저녁, 간식">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group memo-section">
+                        <label for="dailyMemo">📝 오늘의 특징 / 메모</label>
+                        <textarea id="dailyMemo" placeholder="예: 날씨가 추워서 따뜻한 음식 선호, 행사로 인한 추가 인원, 특별 메뉴 요청 등..." rows="3"></textarea>
+                    </div>
+                    
+                    <div class="ingredients-section">
+                        <div class="ingredients-header">
+                            <div class="ingredients-title">🥬 식재료 관리</div>
+                            <button class="add-ingredient-btn" onclick="addIngredient()">+ 식재료 추가</button>
+                        </div>
+                        <div id="ingredientsList"></div>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" onclick="saveData()">💾 데이터 저장</button>
+                        <button class="btn btn-info" onclick="clearForm()">🔄 폼 초기화</button>
+                    </div>
+                    
+                    <div class="prediction-section" id="predictionSection" style="display: none;">
+                        <div class="prediction-header">
+                            <div class="prediction-title">🔮 미래 발주량 예측</div>
+                            <div class="prediction-subtitle">오늘 데이터를 기반으로 한 스마트 발주 추천</div>
+                        </div>
+                        <div id="predictionResults"></div>
+                    </div>
+                </div>
+                
+                <div class="export-section">
+                    <div class="export-title">📤 데이터 내보내기</div>
+                    <div class="export-buttons">
+                        <button class="btn btn-primary" onclick="showDataPreview()">👁️ 데이터 보기</button>
+                        <button class="btn btn-info" onclick="exportToPDF()">📄 PDF용 데이터 보기</button>
+                        <button class="btn btn-success" onclick="exportToExcel()">📊 엑셀용 데이터 보기</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="statusMessage" class="status-message"></div>
+
+    <script>
+        // 전역 변수
+        let currentDate = new Date();
+        let selectedDate = null;
+        let mealData = JSON.parse(localStorage.getItem('mealData')) || {};
+        let ingredientHistory = JSON.parse(localStorage.getItem('ingredientHistory')) || {};
+        
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            renderCalendar();
+            addIngredient(); // 기본 식재료 항목 하나 추가
+        });
+        
+        // 캘린더 렌더링
+        function renderCalendar() {
+            const calendar = document.getElementById('calendar');
+            const monthYear = document.getElementById('monthYear');
+            
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            
+            monthYear.textContent = `${year}년 ${month + 1}월`;
+            
+            // 캘린더 초기화
+            calendar.innerHTML = '';
+            
+            // 요일 헤더
+            const dayHeaders = ['일', '월', '화', '수', '목', '금', '토'];
+            dayHeaders.forEach(day => {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'day-header';
+                dayElement.textContent = day;
+                calendar.appendChild(dayElement);
+            });
+            
+            // 첫 번째 날의 요일
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            
+            // 빈 칸 추가
+            for (let i = 0; i < firstDay; i++) {
+                const emptyDay = document.createElement('div');
+                emptyDay.className = 'calendar-day';
+                calendar.appendChild(emptyDay);
+            }
+            
+            // 날짜 추가
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dayElement = document.createElement('div');
+                dayElement.className = 'calendar-day';
+                dayElement.textContent = day;
+                
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                
+                // 데이터가 있는 날짜 표시
+                if (mealData[dateKey]) {
+                    dayElement.classList.add('has-data');
+                }
+                
+                // 선택된 날짜 표시
+                if (selectedDate === dateKey) {
+                    dayElement.classList.add('selected');
+                }
+                
+                dayElement.addEventListener('click', () => selectDate(dateKey, day));
+                calendar.appendChild(dayElement);
+            }
+        }
+        
+        // 월 변경
+        function changeMonth(direction) {
+            currentDate.setMonth(currentDate.getMonth() + direction);
+            renderCalendar();
+        }
+        
+        // 날짜 선택
+        function selectDate(dateKey, day) {
+            selectedDate = dateKey;
+            document.getElementById('selectedDate').textContent = `${currentDate.getFullYear()}년 ${currentDate.getMonth() + 1}월 ${day}일`;
+            renderCalendar();
+            loadData();
+        }
+        
+        // 식재료 항목 추가
+        function addIngredient() {
+            const ingredientsList = document.getElementById('ingredientsList');
+            const ingredientItem = document.createElement('div');
+            ingredientItem.className = 'ingredient-item';
+            
+            ingredientItem.innerHTML = `
+                <input type="text" placeholder="식재료명" class="ingredient-name">
+                <input type="number" placeholder="발주량" class="order-amount" step="0.1" oninput="calculateRecommendation(this)">
+                <input type="text" placeholder="단위" class="unit">
+                <input type="number" placeholder="남은양" class="remaining-amount" step="0.1">
+                <button class="remove-btn" onclick="removeIngredient(this)">×</button>
+                <div class="recommendation" style="grid-column: 1 / -1; display: none;"></div>
+            `;
+            
+            ingredientsList.appendChild(ingredientItem);
+        }
+        
+        // 식재료 항목 제거
+        function removeIngredient(button) {
+            button.parentElement.remove();
+        }
+        
+        // 발주량 추천 계산
+        function calculateRecommendation(input) {
+            if (!selectedDate) return;
+            
+            const ingredientItem = input.closest('.ingredient-item');
+            const ingredientName = ingredientItem.querySelector('.ingredient-name').value;
+            const orderAmount = parseFloat(input.value) || 0;
+            const mealCount = parseInt(document.getElementById('mealCount').value) || 0;
+            const recommendation = ingredientItem.querySelector('.recommendation');
+            
+            if (ingredientName && orderAmount > 0 && mealCount > 0) {
+                // 과거 데이터 기반 추천
+                const history = ingredientHistory[ingredientName] || [];
+                let recommendedAmount = orderAmount;
+                
+                if (history.length > 0) {
+                    // 같은 식수 규모의 과거 데이터 찾기
+                    const similarData = history.filter(h => Math.abs(h.mealCount - mealCount) <= 5);
+                    
+                    if (similarData.length > 0) {
+                        const avgConsumption = similarData.reduce((sum, h) => sum + (h.orderAmount - h.remainingAmount), 0) / similarData.length;
+                        recommendedAmount = Math.ceil(avgConsumption * 1.1); // 10% 여유분
+                        
+                        recommendation.innerHTML = `
+                            💡 추천 발주량: <strong>${recommendedAmount}${ingredientItem.querySelector('.unit').value || '개'}</strong><br>
+                            <small>과거 ${similarData.length}회 데이터 기반 (평균 소비량: ${avgConsumption.toFixed(1)})</small>
+                        `;
+                        recommendation.style.display = 'block';
+                    }
+                } else {
+                    recommendation.innerHTML = `
+                        ℹ️ 첫 발주입니다. 다음부터 과거 데이터를 기반으로 추천해드릴게요!
+                    `;
+                    recommendation.style.display = 'block';
+                }
+            } else {
+                recommendation.style.display = 'none';
+            }
+        }
+        
+        // 데이터 저장
+        function saveData() {
+            if (!selectedDate) {
+                showMessage('📅 먼저 캘린더에서 날짜를 선택해주세요!', 'error');
+                return;
+            }
+            
+            const mealCount = parseInt(document.getElementById('mealCount').value) || 0;
+            const mealType = document.getElementById('mealType').value || '';
+            const dailyMemo = document.getElementById('dailyMemo').value || '';
+            
+            // 최소 조건 확인
+            if (mealCount === 0 && !mealType && !dailyMemo) {
+                showMessage('⚠️ 식수, 식사유형, 메모 중 최소 하나는 입력해주세요!', 'error');
+                return;
+            }
+            
+            const ingredients = [];
+            const ingredientItems = document.querySelectorAll('.ingredient-item');
+            
+            ingredientItems.forEach(item => {
+                const name = item.querySelector('.ingredient-name').value || '';
+                const orderAmount = parseFloat(item.querySelector('.order-amount').value) || 0;
+                const unit = item.querySelector('.unit').value || '';
+                const remainingAmount = parseFloat(item.querySelector('.remaining-amount').value) || 0;
+                
+                // 빈 데이터도 저장 (최소한 이름이나 발주량 중 하나라도 있으면)
+                if (name || orderAmount > 0) {
+                    ingredients.push({
+                        name: name || '미입력',
+                        orderAmount,
+                        unit: unit || '개',
+                        remainingAmount
+                    });
+                    
+                    // 식재료 히스토리 저장 (유효한 데이터만)
+                    if (name && orderAmount > 0 && mealCount > 0) {
+                        if (!ingredientHistory[name]) {
+                            ingredientHistory[name] = [];
+                        }
+                        ingredientHistory[name].push({
+                            date: selectedDate,
+                            mealCount,
+                            orderAmount,
+                            remainingAmount,
+                            consumption: orderAmount - remainingAmount
+                        });
+                    }
+                }
+            });
+            
+            // 식재료가 없어도 기본 데이터는 저장
+            if (ingredients.length === 0) {
+                ingredients.push({
+                    name: '미입력',
+                    orderAmount: 0,
+                    unit: '개',
+                    remainingAmount: 0
+                });
+            }
+            
+            // 데이터 저장
+            mealData[selectedDate] = {
+                mealCount,
+                mealType: mealType || '미입력',
+                dailyMemo,
+                ingredients,
+                savedAt: new Date().toISOString()
+            };
+            
+            try {
+                localStorage.setItem('mealData', JSON.stringify(mealData));
+                localStorage.setItem('ingredientHistory', JSON.stringify(ingredientHistory));
+                
+                renderCalendar();
+                if (mealCount > 0 && ingredients.some(ing => ing.orderAmount > 0)) {
+                    generatePrediction();
+                }
+                
+                // 저장 성공 메시지와 함께 저장된 내용 요약
+                let summary = `✅ ${selectedDate} 데이터 저장 완료!\n`;
+                summary += `📊 식수: ${mealCount}명, 식사유형: ${mealType || '미입력'}\n`;
+                summary += `🥬 식재료: ${ingredients.length}개 항목`;
+                
+                showMessage(summary, 'success');
+                
+            } catch (error) {
+                console.error('저장 오류:', error);
+                showMessage('❌ 저장에 실패했습니다. 브라우저 저장소 용량을 확인해주세요!', 'error');
+            }
+        }
+        
+        // 데이터 불러오기
+        function loadData() {
+            if (!selectedDate || !mealData[selectedDate]) {
+                clearForm();
+                return;
+            }
+            
+            const data = mealData[selectedDate];
+            document.getElementById('mealCount').value = data.mealCount;
+            document.getElementById('mealType').value = data.mealType;
+            document.getElementById('dailyMemo').value = data.dailyMemo || '';
+            
+            // 기존 식재료 항목 제거
+            document.getElementById('ingredientsList').innerHTML = '';
+            
+            // 저장된 식재료 불러오기
+            data.ingredients.forEach(ingredient => {
+                addIngredient();
+                const lastItem = document.querySelector('.ingredient-item:last-child');
+                lastItem.querySelector('.ingredient-name').value = ingredient.name;
+                lastItem.querySelector('.order-amount').value = ingredient.orderAmount;
+                lastItem.querySelector('.unit').value = ingredient.unit;
+                lastItem.querySelector('.remaining-amount').value = ingredient.remainingAmount;
+            });
+            
+            showMessage('데이터를 불러왔습니다!', 'success');
+        }
+        
+        // 폼 초기화
+        function clearForm() {
+            document.getElementById('mealCount').value = '';
+            document.getElementById('mealType').value = '';
+            document.getElementById('dailyMemo').value = '';
+            document.getElementById('ingredientsList').innerHTML = '';
+            document.getElementById('predictionSection').style.display = 'none';
+            addIngredient();
+        }
+        
+        // 미래 발주량 예측 생성
+        function generatePrediction() {
+            if (!selectedDate || !mealData[selectedDate]) return;
+            
+            const todayData = mealData[selectedDate];
+            const predictionSection = document.getElementById('predictionSection');
+            const predictionResults = document.getElementById('predictionResults');
+            
+            let predictionHTML = '';
+            
+            todayData.ingredients.forEach(ingredient => {
+                const consumptionRate = (ingredient.orderAmount - ingredient.remainingAmount) / ingredient.orderAmount;
+                const consumptionPerPerson = (ingredient.orderAmount - ingredient.remainingAmount) / todayData.mealCount;
+                
+                // 다양한 식수 규모에 대한 예측
+                const predictions = [
+                    { count: Math.ceil(todayData.mealCount * 0.8), label: '20% 적은 식수' },
+                    { count: todayData.mealCount, label: '동일한 식수' },
+                    { count: Math.ceil(todayData.mealCount * 1.2), label: '20% 많은 식수' },
+                    { count: Math.ceil(todayData.mealCount * 1.5), label: '50% 많은 식수' }
+                ];
+                
+                predictionHTML += `
+                    <div class="prediction-item">
+                        <div class="prediction-ingredient">${ingredient.name}</div>
+                        <div class="prediction-details">
+                            <div class="prediction-stat">
+                                <div>오늘 소비율</div>
+                                <div><strong>${(consumptionRate * 100).toFixed(1)}%</strong></div>
+                            </div>
+                            <div class="prediction-stat">
+                                <div>1인당 소비량</div>
+                                <div><strong>${consumptionPerPerson.toFixed(2)} ${ingredient.unit}</strong></div>
+                            </div>
+                        </div>
+                        <div class="prediction-recommendation">
+                            <strong>📊 상황별 추천 발주량</strong><br>
+                `;
+                
+                predictions.forEach(pred => {
+                    const recommendedAmount = Math.ceil(consumptionPerPerson * pred.count * 1.1); // 10% 여유분
+                    predictionHTML += `
+                        <div style="margin: 5px 0;">
+                            ${pred.label} (${pred.count}명): <strong>${recommendedAmount} ${ingredient.unit}</strong>
+                        </div>
+                    `;
+                });
+                
+                predictionHTML += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            predictionResults.innerHTML = predictionHTML;
+            predictionSection.style.display = 'block';
+        }
+        
+        // 데이터 미리보기
+        function showDataPreview() {
+            try {
+                // 미리보기용 HTML 콘텐츠 생성
+                const htmlContent = createPreviewHTMLContent();
+                
+                // 새창에서 열기
+                const newWindow = window.open('', '_blank');
+                if (newWindow) {
+                    newWindow.document.write(htmlContent);
+                    newWindow.document.close();
+                    
+                    const hasData = Object.keys(mealData).length > 0;
+                    showMessage(hasData ? '실제 데이터와 추천량을 새창에서 열었습니다!' : '샘플 데이터와 추천량을 새창에서 열었습니다!', 'success');
+                } else {
+                    showMessage('팝업이 차단되었습니다. 브라우저 설정에서 팝업을 허용해주세요.', 'error');
+                }
+                
+            } catch (error) {
+                console.error('미리보기 생성 오류:', error);
+                showMessage('미리보기 생성에 실패했습니다. 다시 시도해주세요.', 'error');
+            }
+        }
+        
+        // 미리보기용 HTML 콘텐츠 생성
+        function createPreviewHTMLContent() {
+            const hasData = Object.keys(mealData).length > 0;
+            
+            let htmlContent = `
+                <!DOCTYPE html>
+                <html lang="ko">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>식수 관리 데이터 미리보기</title>
+                    <style>
+                        body {
+                            font-family: 'Malgun Gothic', '맑은 고딕', Arial, sans-serif;
+                            margin: 20px;
+                            line-height: 1.6;
+                            color: #333;
+                            background: #f8f9fa;
+                        }
+                        .container {
+                            max-width: 1200px;
+                            margin: 0 auto;
+                            background: white;
+                            border-radius: 15px;
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                            overflow: hidden;
+                        }
+                        .header {
+                            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+                            color: white;
+                            padding: 30px;
+                            text-align: center;
+                        }
+                        .header h1 {
+                            font-size: 28px;
+                            margin-bottom: 10px;
+                        }
+                        .content {
+                            padding: 30px;
+                        }
+                        .section {
+                            margin-bottom: 40px;
+                        }
+                        .section-title {
+                            font-size: 20px;
+                            font-weight: bold;
+                            color: #333;
+                            margin-bottom: 15px;
+                            padding-bottom: 8px;
+                            border-bottom: 2px solid #e9ecef;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 20px;
+                            font-size: 14px;
+                        }
+                        th, td {
+                            border: 1px solid #ddd;
+                            padding: 12px 8px;
+                            text-align: left;
+                        }
+                        th {
+                            background-color: #4facfe;
+                            color: white;
+                            font-weight: bold;
+                        }
+                        tr:nth-child(even) {
+                            background-color: #f9f9f9;
+                        }
+                        tr:hover {
+                            background-color: #e3f2fd;
+                        }
+                        .recommendation-section {
+                            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                            color: white;
+                            padding: 25px;
+                            border-radius: 15px;
+                            margin-top: 30px;
+                        }
+                        .recommendation-item {
+                            background: rgba(255, 255, 255, 0.1);
+                            border-radius: 10px;
+                            padding: 20px;
+                            margin-bottom: 20px;
+                            backdrop-filter: blur(10px);
+                        }
+                        .recommendation-title {
+                            font-weight: bold;
+                            font-size: 18px;
+                            margin-bottom: 15px;
+                        }
+                        .recommendation-grid {
+                            display: grid;
+                            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                            gap: 15px;
+                            margin-top: 15px;
+                        }
+                        .recommendation-box {
+                            background: rgba(255, 255, 255, 0.1);
+                            padding: 15px;
+                            border-radius: 8px;
+                            text-align: center;
+                            font-size: 14px;
+                        }
+                        .copy-info {
+                            background: #e3f2fd;
+                            border: 2px solid #2196f3;
+                            border-radius: 10px;
+                            padding: 20px;
+                            margin-bottom: 20px;
+                            text-align: center;
+                        }
+                        .footer {
+                            margin-top: 40px;
+                            text-align: center;
+                            font-size: 14px;
+                            color: #666;
+                            border-top: 2px solid #e9ecef;
+                            padding-top: 20px;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="header">
+                            <h1>📊 식수 관리 데이터 미리보기</h1>
+                            <p>생성일: ${new Date().toLocaleDateString('ko-KR')} ${new Date().toLocaleTimeString('ko-KR')}</p>
+                        </div>
+                        
+                        <div class="content">
+                            <div class="copy-info">
+                                <h3 style="color: #1976d2; margin-bottom: 10px;">💡 복사 방법</h3>
+                                <p>아래 표를 마우스로 드래그해서 선택한 후 <strong>Ctrl+C</strong>로 복사하여 Excel이나 메모장에 붙여넣기 하세요!</p>
+                            </div>
+                            
+                            <div class="section">
+                                <div class="section-title">📊 저장된 데이터 현황</div>
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>날짜</th><th>식사유형</th><th>식수(명)</th><th>메모</th>
+                                            <th>식재료명</th><th>발주량</th><th>단위</th><th>남은양</th><th>소비량</th><th>소비율(%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+            `;
+            
+            if (hasData) {
+                Object.keys(mealData).sort().forEach(date => {
+                    const data = mealData[date];
+                    data.ingredients.forEach(ingredient => {
+                        const consumptionRate = ingredient.orderAmount > 0 ? 
+                            ((ingredient.orderAmount - ingredient.remainingAmount) / ingredient.orderAmount * 100).toFixed(1) : '0.0';
+                        const memo = (data.dailyMemo || '').substring(0, 50);
+                        htmlContent += `
+                            <tr>
+                                <td>${date}</td>
+                                <td>${data.mealType}</td>
+                                <td>${data.mealCount}</td>
+                                <td>${memo}</td>
+                                <td>${ingredient.name}</td>
+                                <td>${ingredient.orderAmount}</td>
+                                <td>${ingredient.unit}</td>
+                                <td>${ingredient.remainingAmount}</td>
+                                <td>${ingredient.orderAmount - ingredient.remainingAmount}</td>
+                                <td>${consumptionRate}%</td>
+                            </tr>
+                        `;
+                    });
+                });
+            } else {
+                // 샘플 데이터
+                const today = new Date();
+                const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                
+                const sampleData = [
+                    [todayStr, '점심', 50, '샘플 데이터 - 날씨가 추워서 따뜻한 음식 선호', '쌀', 10, 'kg', 2, 8, '80.0%'],
+                    [todayStr, '점심', 50, '샘플 데이터 - 날씨가 추워서 따뜻한 음식 선호', '김치', 5, '포기', 1, 4, '80.0%'],
+                    [todayStr, '점심', 50, '샘플 데이터 - 날씨가 추워서 따뜻한 음식 선호', '돼지고기', 3, 'kg', 0.5, 2.5, '83.3%'],
+                    [todayStr, '점심', 50, '샘플 데이터 - 날씨가 추워서 따뜻한 음식 선호', '양파', 2, 'kg', 0.3, 1.7, '85.0%']
+                ];
+                
+                sampleData.forEach(row => {
+                    htmlContent += `
+                        <tr>
+                            <td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td>
+                            <td>${row[4]}</td><td>${row[5]}</td><td>${row[6]}</td><td>${row[7]}</td>
+                            <td>${row[8]}</td><td>${row[9]}</td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            htmlContent += `
+                                    </tbody>
+                                </table>
+                            </div>
+            `;
+            
+            // 추천 발주량 섹션 추가
+            if (hasData) {
+                htmlContent += generateRecommendationPreviewForNewWindow();
+                htmlContent += generateFuturePredictionPreviewForNewWindow();
+            } else {
+                htmlContent += generateSampleRecommendationPreviewForNewWindow();
+                htmlContent += generateSampleFuturePredictionPreviewForNewWindow();
+            }
+            
+            htmlContent += `
+                        </div>
+                        
+                        <div class="footer">
+                            <p><strong>🍽️ 식수 계산 관리 시스템</strong></p>
+                            <p>위 데이터를 복사해서 Excel이나 다른 프로그램에서 활용하세요!</p>
+                            ${!hasData ? '<p style="color: #ff5722;"><strong>※ 위 데이터는 샘플입니다. 실제 데이터를 입력하고 저장한 후 다시 미리보기 해주세요!</strong></p>' : ''}
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            return htmlContent;
+        }
+        
+        // 새창용 추천 발주량 생성 (실제 데이터)
+        function generateRecommendationPreviewForNewWindow() {
+            let recommendationHTML = `
+                <div class="section">
+                    <div class="section-title">🔮 상황별 추천 발주량</div>
+                    <div class="recommendation-section">
+            `;
+            
+            // 식재료별 평균 소비량 계산
+            const ingredientStats = {};
+            
+            Object.keys(mealData).forEach(date => {
+                const data = mealData[date];
+                data.ingredients.forEach(ingredient => {
+                    if (ingredient.orderAmount > 0 && data.mealCount > 0) {
+                        if (!ingredientStats[ingredient.name]) {
+                            ingredientStats[ingredient.name] = {
+                                unit: ingredient.unit,
+                                consumptions: [],
+                                totalMealCounts: []
+                            };
+                        }
+                        
+                        const consumption = ingredient.orderAmount - ingredient.remainingAmount;
+                        const consumptionPerPerson = consumption / data.mealCount;
+                        
+                        ingredientStats[ingredient.name].consumptions.push(consumptionPerPerson);
+                        ingredientStats[ingredient.name].totalMealCounts.push(data.mealCount);
+                    }
+                });
+            });
+            
+            // 각 식재료별 추천량 계산
+            Object.keys(ingredientStats).forEach(ingredientName => {
+                const stats = ingredientStats[ingredientName];
+                const avgConsumptionPerPerson = stats.consumptions.reduce((sum, c) => sum + c, 0) / stats.consumptions.length;
+                
+                recommendationHTML += `
+                    <div class="recommendation-item">
+                        <div class="recommendation-title">${ingredientName}</div>
+                        <div style="font-size: 16px; margin-bottom: 15px;">
+                            평균 1인당 소비량: <strong>${avgConsumptionPerPerson.toFixed(2)} ${stats.unit}</strong>
+                        </div>
+                        <div class="recommendation-grid">
+                `;
+                
+                const todayData = Object.values(mealData)[Object.values(mealData).length - 1];
+                const baseMealCount = todayData ? todayData.mealCount : 50;
+                
+                const predictions = [
+                    { count: Math.ceil(baseMealCount * 0.8), label: '20% 적은 식수' },
+                    { count: baseMealCount, label: '동일한 식수' },
+                    { count: Math.ceil(baseMealCount * 1.2), label: '20% 많은 식수' },
+                    { count: Math.ceil(baseMealCount * 1.5), label: '50% 많은 식수' }
+                ];
+                
+                predictions.forEach(pred => {
+                    const recommendedAmount = Math.ceil(avgConsumptionPerPerson * pred.count * 1.1);
+                    recommendationHTML += `
+                        <div class="recommendation-box">
+                            <div style="font-weight: bold; margin-bottom: 8px;">${pred.label}</div>
+                            <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(${pred.count}명)</div>
+                            <div style="font-weight: bold; font-size: 16px;">${recommendedAmount} ${stats.unit}</div>
+                        </div>
+                    `;
+                });
+                
+                recommendationHTML += `
+                        </div>
+                    </div>
+                `;
+            });
+            
+            recommendationHTML += `
+                    </div>
+                </div>
+            `;
+            
+            return recommendationHTML;
+        }
+        
+        // 새창용 미래 발주량 예측 생성 (실제 데이터)
+        function generateFuturePredictionPreviewForNewWindow() {
+            let predictionHTML = `
+                <div class="section">
+                    <div class="section-title">🔮 미래 발주량 예측</div>
+                    <div class="recommendation-section">
+                        <div style="text-align: center; margin-bottom: 25px; font-size: 16px;">
+                            <strong>최근 데이터를 기반으로 한 스마트 발주 추천</strong>
+                        </div>
+            `;
+            
+            // 최근 데이터 기반 예측
+            const recentDates = Object.keys(mealData).sort().slice(-5); // 최근 5일 데이터
+            const ingredientPredictions = {};
+            
+            recentDates.forEach(date => {
+                const data = mealData[date];
+                data.ingredients.forEach(ingredient => {
+                    if (ingredient.orderAmount > 0 && data.mealCount > 0) {
+                        if (!ingredientPredictions[ingredient.name]) {
+                            ingredientPredictions[ingredient.name] = {
+                                unit: ingredient.unit,
+                                consumptions: [],
+                                mealCounts: []
+                            };
+                        }
+                        
+                        const consumptionRate = (ingredient.orderAmount - ingredient.remainingAmount) / ingredient.orderAmount;
+                        const consumptionPerPerson = (ingredient.orderAmount - ingredient.remainingAmount) / data.mealCount;
+                        
+                        ingredientPredictions[ingredient.name].consumptions.push(consumptionPerPerson);
+                        ingredientPredictions[ingredient.name].mealCounts.push(data.mealCount);
+                    }
+                });
+            });
+            
+            // 각 식재료별 예측 생성
+            Object.keys(ingredientPredictions).forEach(ingredientName => {
+                const predictions = ingredientPredictions[ingredientName];
+                const avgConsumptionPerPerson = predictions.consumptions.reduce((sum, c) => sum + c, 0) / predictions.consumptions.length;
+                const avgMealCount = predictions.mealCounts.reduce((sum, c) => sum + c, 0) / predictions.mealCounts.length;
+                
+                predictionHTML += `
+                    <div class="recommendation-item">
+                        <div class="recommendation-title">${ingredientName}</div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                            <div class="recommendation-box">
+                                <div style="font-size: 12px; opacity: 0.9;">평균 1인당 소비량</div>
+                                <div style="font-weight: bold; font-size: 16px;">${avgConsumptionPerPerson.toFixed(2)} ${predictions.unit}</div>
+                            </div>
+                            <div class="recommendation-box">
+                                <div style="font-size: 12px; opacity: 0.9;">평균 식수</div>
+                                <div style="font-weight: bold; font-size: 16px;">${Math.round(avgMealCount)}명</div>
+                            </div>
+                            <div class="recommendation-box">
+                                <div style="font-size: 12px; opacity: 0.9;">데이터 기간</div>
+                                <div style="font-weight: bold; font-size: 16px;">최근 ${predictions.consumptions.length}일</div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 15px;">
+                            <div style="font-weight: bold; margin-bottom: 15px; text-align: center;">📊 상황별 추천 발주량</div>
+                            <div class="recommendation-grid">
+                `;
+                
+                const scenarios = [
+                    { multiplier: 0.8, label: '20% 적은 식수', count: Math.ceil(avgMealCount * 0.8) },
+                    { multiplier: 1.0, label: '평균 식수', count: Math.round(avgMealCount) },
+                    { multiplier: 1.2, label: '20% 많은 식수', count: Math.ceil(avgMealCount * 1.2) },
+                    { multiplier: 1.5, label: '50% 많은 식수', count: Math.ceil(avgMealCount * 1.5) }
+                ];
+                
+                scenarios.forEach(scenario => {
+                    const recommendedAmount = Math.ceil(avgConsumptionPerPerson * scenario.count * 1.1); // 10% 여유분
+                    predictionHTML += `
+                        <div class="recommendation-box">
+                            <div style="font-weight: bold; margin-bottom: 8px;">${scenario.label}</div>
+                            <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(${scenario.count}명)</div>
+                            <div style="font-weight: bold; font-size: 16px; color: #ffeb3b;">${recommendedAmount} ${predictions.unit}</div>
+                        </div>
+                    `;
+                });
+                
+                predictionHTML += `
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            predictionHTML += `
+                    </div>
+                </div>
+            `;
+            
+            return predictionHTML;
+        }
+        
+        // 새창용 샘플 미래 발주량 예측 생성
+        function generateSampleFuturePredictionPreviewForNewWindow() {
+            return `
+                <div class="section">
+                    <div class="section-title">🔮 미래 발주량 예측 (샘플)</div>
+                    <div class="recommendation-section">
+                        <div style="text-align: center; margin-bottom: 25px; font-size: 16px;">
+                            <strong>실제 데이터 기반 스마트 발주 추천 시뮬레이션</strong>
+                        </div>
+                        
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">쌀</div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                                <div class="recommendation-box">
+                                    <div style="font-size: 12px; opacity: 0.9;">평균 1인당 소비량</div>
+                                    <div style="font-weight: bold; font-size: 16px;">0.16 kg</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-size: 12px; opacity: 0.9;">평균 식수</div>
+                                    <div style="font-weight: bold; font-size: 16px;">50명</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-size: 12px; opacity: 0.9;">데이터 기간</div>
+                                    <div style="font-weight: bold; font-size: 16px;">최근 5일</div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 15px;">
+                                <div style="font-weight: bold; margin-bottom: 15px; text-align: center;">📊 상황별 추천 발주량</div>
+                                <div class="recommendation-grid">
+                                    <div class="recommendation-box">
+                                        <div style="font-weight: bold; margin-bottom: 8px;">20% 적은 식수</div>
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(40명)</div>
+                                        <div style="font-weight: bold; font-size: 16px; color: #ffeb3b;">8 kg</div>
+                                    </div>
+                                    <div class="recommendation-box">
+                                        <div style="font-weight: bold; margin-bottom: 8px;">평균 식수</div>
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(50명)</div>
+                                        <div style="font-weight: bold; font-size: 16px; color: #ffeb3b;">9 kg</div>
+                                    </div>
+                                    <div class="recommendation-box">
+                                        <div style="font-weight: bold; margin-bottom: 8px;">20% 많은 식수</div>
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(60명)</div>
+                                        <div style="font-weight: bold; font-size: 16px; color: #ffeb3b;">11 kg</div>
+                                    </div>
+                                    <div class="recommendation-box">
+                                        <div style="font-weight: bold; margin-bottom: 8px;">50% 많은 식수</div>
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(75명)</div>
+                                        <div style="font-weight: bold; font-size: 16px; color: #ffeb3b;">14 kg</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">김치</div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin-bottom: 20px;">
+                                <div class="recommendation-box">
+                                    <div style="font-size: 12px; opacity: 0.9;">평균 1인당 소비량</div>
+                                    <div style="font-weight: bold; font-size: 16px;">0.08 포기</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-size: 12px; opacity: 0.9;">평균 식수</div>
+                                    <div style="font-weight: bold; font-size: 16px;">50명</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-size: 12px; opacity: 0.9;">데이터 기간</div>
+                                    <div style="font-weight: bold; font-size: 16px;">최근 5일</div>
+                                </div>
+                            </div>
+                            
+                            <div style="background: rgba(255, 255, 255, 0.1); border-radius: 10px; padding: 15px;">
+                                <div style="font-weight: bold; margin-bottom: 15px; text-align: center;">📊 상황별 추천 발주량</div>
+                                <div class="recommendation-grid">
+                                    <div class="recommendation-box">
+                                        <div style="font-weight: bold; margin-bottom: 8px;">20% 적은 식수</div>
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(40명)</div>
+                                        <div style="font-weight: bold; font-size: 16px; color: #ffeb3b;">4 포기</div>
+                                    </div>
+                                    <div class="recommendation-box">
+                                        <div style="font-weight: bold; margin-bottom: 8px;">평균 식수</div>
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(50명)</div>
+                                        <div style="font-weight: bold; font-size: 16px; color: #ffeb3b;">5 포기</div>
+                                    </div>
+                                    <div class="recommendation-box">
+                                        <div style="font-weight: bold; margin-bottom: 8px;">20% 많은 식수</div>
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(60명)</div>
+                                        <div style="font-weight: bold; font-size: 16px; color: #ffeb3b;">6 포기</div>
+                                    </div>
+                                    <div class="recommendation-box">
+                                        <div style="font-weight: bold; margin-bottom: 8px;">50% 많은 식수</div>
+                                        <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(75명)</div>
+                                        <div style="font-weight: bold; font-size: 16px; color: #ffeb3b;">7 포기</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: rgba(40, 167, 69, 0.3); border: 1px solid rgba(40, 167, 69, 0.5); border-radius: 10px; padding: 20px; margin-top: 25px; text-align: center;">
+                            <strong style="font-size: 18px;">🎯 실제 데이터 입력 시 더욱 정확한 예측!</strong><br>
+                            <div style="margin-top: 10px; font-size: 14px;">과거 소비 패턴과 계절성을 분석하여 맞춤형 발주량을 예측해드립니다.</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // 새창용 샘플 추천 발주량 생성
+        function generateSampleRecommendationPreviewForNewWindow() {
+            return `
+                <div class="section">
+                    <div class="section-title">🔮 상황별 추천 발주량 (샘플)</div>
+                    <div class="recommendation-section">
+                        
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">쌀</div>
+                            <div style="font-size: 16px; margin-bottom: 15px;">
+                                평균 1인당 소비량: <strong>0.16 kg</strong>
+                            </div>
+                            <div class="recommendation-grid">
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">소규모</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(30명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">6 kg</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">중규모</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(50명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">9 kg</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">대규모</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(100명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">18 kg</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">대형</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(150명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">27 kg</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">김치</div>
+                            <div style="font-size: 16px; margin-bottom: 15px;">
+                                평균 1인당 소비량: <strong>0.08 포기</strong>
+                            </div>
+                            <div class="recommendation-grid">
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">소규모</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(30명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">3 포기</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">중규모</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(50명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">5 포기</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">대규모</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(100명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">9 포기</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">대형</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(150명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">14 포기</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="recommendation-item">
+                            <div class="recommendation-title">돼지고기</div>
+                            <div style="font-size: 16px; margin-bottom: 15px;">
+                                평균 1인당 소비량: <strong>0.05 kg</strong>
+                            </div>
+                            <div class="recommendation-grid">
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">소규모</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(30명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">2 kg</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">중규모</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(50명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">3 kg</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">대규모</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(100명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">6 kg</div>
+                                </div>
+                                <div class="recommendation-box">
+                                    <div style="font-weight: bold; margin-bottom: 8px;">대형</div>
+                                    <div style="font-size: 12px; opacity: 0.9; margin-bottom: 5px;">(150명)</div>
+                                    <div style="font-weight: bold; font-size: 16px;">9 kg</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: rgba(40, 167, 69, 0.3); border: 1px solid rgba(40, 167, 69, 0.5); border-radius: 10px; padding: 20px; margin-top: 25px; text-align: center;">
+                            <strong style="font-size: 18px;">💡 실제 데이터를 입력하면 더 정확한 추천량을 제공합니다!</strong><br>
+                            <div style="margin-top: 10px; font-size: 14px;">과거 소비 패턴을 분석하여 맞춤형 발주량을 계산해드려요.</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // PDF 파일 생성 및 새창에서 보기
+        function exportToPDF() {
+            try {
+                // HTML 콘텐츠 준비
+                const htmlContent = generatePDFHTMLContent();
+                
+                // 새창에서 열기
+                const newWindow = window.open('', '_blank');
+                if (newWindow) {
+                    newWindow.document.write(htmlContent);
+                    newWindow.document.close();
+                    showMessage('📄 새창에서 PDF용 데이터를 열었습니다! Ctrl+P로 PDF 저장하세요.', 'success');
+                } else {
+                    showMessage('팝업이 차단되었습니다. 브라우저 설정에서 팝업을 허용해주세요.', 'error');
+                }
+                
+            } catch (error) {
+                console.error('파일 생성 오류:', error);
+                showMessage('파일 생성에 실패했습니다. 다시 시도해주세요.', 'error');
+            }
+        }
+        
+        // 엑셀용 데이터 생성 및 새창에서 보기
+        function exportToExcel() {
+            try {
+                // HTML 콘텐츠 준비
+                const htmlContent = generateExcelHTMLContent();
+                
+                // 새창에서 열기
+                const newWindow = window.open('', '_blank');
+                if (newWindow) {
+                    newWindow.document.write(htmlContent);
+                    newWindow.document.close();
+                    
+                    const hasData = Object.keys(mealData).length > 0;
+                    showMessage(hasData ? '📊 엑셀용 데이터를 새창에서 열었습니다! 표를 복사해서 엑셀에 붙여넣기 하세요.' : '📊 샘플 엑셀 데이터를 새창에서 열었습니다!', 'success');
+                } else {
+                    showMessage('팝업이 차단되었습니다. 브라우저 설정에서 팝업을 허용해주세요.', 'error');
+                }
+                
+            } catch (error) {
+                console.error('엑셀 데이터 생성 오류:', error);
+                showMessage('엑셀 데이터 생성에 실패했습니다. 다시 시도해주세요.', 'error');
+            }
+        }
+        
+        // PDF용 HTML 콘텐츠 생성
+        function generatePDFHTMLContent() {
+            const hasData = Object.keys(mealData).length > 0;
+            
+            let htmlContent = `
+                <!DOCTYPE html>
+                <html lang="ko">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>식수 관리 데이터 보고서</title>
+                    <style>
+                        body {
+                            font-family: 'Malgun Gothic', '맑은 고딕', Arial, sans-serif;
+                            margin: 20px;
+                            line-height: 1.6;
+                            color: #333;
+                        }
+                        .header {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            padding-bottom: 20px;
+                            border-bottom: 3px solid #4facfe;
+                        }
+                        .header h1 {
+                            color: #4facfe;
+                            font-size: 28px;
+                            margin-bottom: 10px;
+                        }
+                        .header p {
+                            color: #666;
+                            font-size: 14px;
+                        }
+                        .section {
+                            margin-bottom: 40px;
+                            page-break-inside: avoid;
+                        }
+                        .section-title {
+                            font-size: 20px;
+                            font-weight: bold;
+                            color: #333;
+                            margin-bottom: 15px;
+                            padding-bottom: 8px;
+                            border-bottom: 2px solid #e9ecef;
+                        }
+                        table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 20px;
+                            font-size: 12px;
+                        }
+                        th, td {
+                            border: 1px solid #ddd;
+                            padding: 8px;
+                            text-align: left;
+                        }
+                        th {
+                            background-color: #4facfe;
+                            color: white;
+                            font-weight: bold;
+                        }
+                        tr:nth-child(even) {
+                            background-color: #f9f9f9;
+                        }
+                        .footer {
+                            margin-top: 40px;
+                            text-align: center;
+                            font-size: 12px;
+                            color: #666;
+                            border-top: 1px solid #e9ecef;
+                            padding-top: 20px;
+                        }
+                        @media print {
+                            body { margin: 0; }
+                            .section { page-break-inside: avoid; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>🍽️ 식수 관리 PDF용 데이터</h1>
+                        <p>생성일: ${new Date().toLocaleDateString('ko-KR')} ${new Date().toLocaleTimeString('ko-KR')}</p>
+                    </div>
+            `;
+            
+            // 기본 데이터 테이블 섹션
+            htmlContent += `
+                <div class="section">
+                    <div class="section-title">📊 저장된 데이터 현황</div>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>날짜</th><th>식사유형</th><th>식수(명)</th><th>메모</th>
+                                <th>식재료명</th><th>발주량</th><th>단위</th><th>남은양</th><th>소비량</th><th>소비율(%)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            if (hasData) {
+                Object.keys(mealData).sort().forEach(date => {
+                    const data = mealData[date];
+                    data.ingredients.forEach(ingredient => {
+                        const consumptionRate = ingredient.orderAmount > 0 ? 
+                            ((ingredient.orderAmount - ingredient.remainingAmount) / ingredient.orderAmount * 100).toFixed(1) : '0.0';
+                        const memo = (data.dailyMemo || '').substring(0, 30);
+                        htmlContent += `
+                            <tr>
+                                <td>${date}</td>
+                                <td>${data.mealType}</td>
+                                <td>${data.mealCount}</td>
+                                <td>${memo}</td>
+                                <td>${ingredient.name}</td>
+                                <td>${ingredient.orderAmount}</td>
+                                <td>${ingredient.unit}</td>
+                                <td>${ingredient.remainingAmount}</td>
+                                <td>${ingredient.orderAmount - ingredient.remainingAmount}</td>
+                                <td>${consumptionRate}%</td>
+                            </tr>
+                        `;
+                    });
+                });
+            } else {
+                // 샘플 데이터
+                const today = new Date();
+                const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                htmlContent += `
+                    <tr><td>${todayStr}</td><td>점심</td><td>50</td><td>샘플 데이터입니다</td><td>쌀</td><td>10</td><td>kg</td><td>2</td><td>8</td><td>80.0%</td></tr>
+                    <tr><td>${todayStr}</td><td>점심</td><td>50</td><td>샘플 데이터입니다</td><td>김치</td><td>5</td><td>포기</td><td>1</td><td>4</td><td>80.0%</td></tr>
+                    <tr><td>${todayStr}</td><td>점심</td><td>50</td><td>샘플 데이터입니다</td><td>돼지고기</td><td>3</td><td>kg</td><td>0.5</td><td>2.5</td><td>83.3%</td></tr>
+                `;
+            }
+            
+            htmlContent += `
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="footer">
+                    <p>🍽️ 식수 계산 관리 시스템 | 효율적인 식재료 관리와 발주량 계산을 위한 스마트 솔루션</p>
+                    <p>본 보고서는 시스템에 입력된 데이터를 기반으로 자동 생성되었습니다.</p>
+                </div>
+                
+                </body>
+                </html>
+            `;
+            
+            return htmlContent;
+        }
+        
+        // 엑셀용 HTML 콘텐츠 생성
+        function generateExcelHTMLContent() {
+            const hasData = Object.keys(mealData).length > 0;
+            
+            let htmlContent = `
+                <!DOCTYPE html>
+                <html lang="ko">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>식수 관리 엑셀용 데이터</title>
+                    <style>
+                        body {
+                            font-family: 'Malgun Gothic', '맑은 고딕', Arial, sans-serif;
+                            margin: 20px;
+                            line-height: 1.6;
+                            color: #333;
+                            background: #f8f9fa;
+                        }
+                        .container {
+                            max-width: 1400px;
+                            margin: 0 auto;
+                            background: white;
+                            border-radius: 15px;
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+                            overflow: hidden;
+                        }
+                        .header {
+                            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+                            color: white;
+                            padding: 30px;
+                            text-align: center;
+                        }
+                        .header h1 {
+                            font-size: 28px;
+                            margin-bottom: 10px;
+                        }
+                        .content {
+                            padding: 30px;
+                        }
+                        .copy-info {
+                            background: #d4edda;
+                            border: 2px solid #28a745;
+                            border-radius: 10px;
+                            padding: 20px;
+                            margin-bottom: 30px;
+                            text-align: center;
+                        }
+                        .copy-steps {
+                            background: #e2e3e5;
+                            border-radius: 8px;
+                            padding: 15px;
+                            margin: 15px 0;
+                            text-align: left;
+                        }
+                        .copy-steps ol {
+                            margin: 0;
+                            padding-left: 20px;
+                        }
+                        .copy-steps li {
+                            margin: 8px 0;
+                            font-size: 14px;
+                        }
+                        .section {
+                            margin-bottom: 40px;
+                        }
+                        .section-title {
+                            font-size: 20px;
+                            font-weight: bold;
+                            color: #28a745;
+                            margin-bottom: 15px;
+                            padding-bottom: 8px;
+                            border-bottom: 2px solid #28a745;
+                        }
+                        .excel-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 20px;
+                            font-size: 13px;
+                            border: 2px solid #28a745;
+                        }
+                        .excel-table th,
+                        .excel-table td {
+                            border: 1px solid #28a745;
+                            padding: 10px 8px;
+                            text-align: left;
+                            background: white;
+                        }
+                        .excel-table th {
+                            background-color: #28a745;
+                            color: white;
+                            font-weight: bold;
+                            text-align: center;
+                        }
+                        .excel-table tr:nth-child(even) td {
+                            background-color: #f8f9fa;
+                        }
+                        .excel-table tr:hover td {
+                            background-color: #e8f5e8;
+                        }
+                        .summary-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 30px;
+                            font-size: 14px;
+                            border: 2px solid #17a2b8;
+                        }
+                        .summary-table th,
+                        .summary-table td {
+                            border: 1px solid #17a2b8;
+                            padding: 12px;
+                            text-align: center;
+                        }
+                        .summary-table th {
+                            background-color: #17a2b8;
+                            color: white;
+                            font-weight: bold;
+                        }
+                        .summary-table tr:nth-child(even) td {
+                            background-color: #f0f8ff;
+                        }
+                        .recommendation-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin-bottom: 20px;
+                            font-size: 13px;
+                            border: 2px solid #6f42c1;
+                        }
+                        .recommendation-table th,
+                        .recommendation-table td {
+                            border: 1px solid #6f42c1;
+                            padding: 10px;
+                            text-align: center;
+                        }
+                        .recommendation-table th {
+                            background-color: #6f42c1;
+                            color: white;
+                            font-weight: bold;
+                        }
+                        .recommendation-table tr:nth-child(even) td {
+                            background-color: #f8f6ff;
+                        }
+                        .footer {
+                            margin-top: 40px;
+                            text-align: center;
+                            font-size: 14px;
+                            color: #666;
+                            border-top: 2px solid #e9ecef;
+                            padding-top: 20px;
+                        }
+                        .highlight-box {
+                            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+                            border-radius: 10px;
+                            padding: 20px;
+                            margin: 20px 0;
+                            text-align: center;
+                            border: 2px solid #e17055;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="container">
+                        <div class="header">
+                            <h1>📊 식수 관리 엑셀용 데이터</h1>
+                            <p>생성일: ${new Date().toLocaleDateString('ko-KR')} ${new Date().toLocaleTimeString('ko-KR')}</p>
+                        </div>
+                        
+                        <div class="content">
+                            <div class="copy-info">
+                                <h3 style="color: #28a745; margin-bottom: 15px;">📋 엑셀 복사 방법</h3>
+                                <div class="copy-steps">
+                                    <ol>
+                                        <li><strong>표 전체 선택:</strong> 표의 왼쪽 위 모서리를 클릭하거나 표 전체를 드래그</li>
+                                        <li><strong>복사:</strong> Ctrl+C (또는 우클릭 → 복사)</li>
+                                        <li><strong>엑셀 열기:</strong> Microsoft Excel 또는 Google Sheets 실행</li>
+                                        <li><strong>붙여넣기:</strong> A1 셀에 Ctrl+V (또는 우클릭 → 붙여넣기)</li>
+                                        <li><strong>서식 조정:</strong> 필요시 열 너비나 글꼴 크기 조정</li>
+                                    </ol>
+                                </div>
+                                <p style="color: #155724; font-weight: bold; margin-top: 15px;">
+                                    💡 팁: 각 표를 별도의 시트에 붙여넣으면 더 깔끔하게 정리됩니다!
+                                </p>
+                            </div>
+            `;
+            
+            // 기본 데이터 테이블
+            htmlContent += `
+                            <div class="section">
+                                <div class="section-title">📊 기본 데이터 (메인 시트용)</div>
+                                <table class="excel-table">
+                                    <thead>
+                                        <tr>
+                                            <th>날짜</th>
+                                            <th>식사유형</th>
+                                            <th>식수(명)</th>
+                                            <th>메모</th>
+                                            <th>식재료명</th>
+                                            <th>발주량</th>
+                                            <th>단위</th>
+                                            <th>남은양</th>
+                                            <th>소비량</th>
+                                            <th>소비율(%)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+            `;
+            
+            if (hasData) {
+                Object.keys(mealData).sort().forEach(date => {
+                    const data = mealData[date];
+                    data.ingredients.forEach(ingredient => {
+                        const consumptionRate = ingredient.orderAmount > 0 ? 
+                            ((ingredient.orderAmount - ingredient.remainingAmount) / ingredient.orderAmount * 100).toFixed(1) : '0.0';
+                        const memo = (data.dailyMemo || '').substring(0, 50);
+                        htmlContent += `
+                            <tr>
+                                <td>${date}</td>
+                                <td>${data.mealType}</td>
+                                <td>${data.mealCount}</td>
+                                <td>${memo}</td>
+                                <td>${ingredient.name}</td>
+                                <td>${ingredient.orderAmount}</td>
+                                <td>${ingredient.unit}</td>
+                                <td>${ingredient.remainingAmount}</td>
+                                <td>${ingredient.orderAmount - ingredient.remainingAmount}</td>
+                                <td>${consumptionRate}</td>
+                            </tr>
+                        `;
+                    });
+                });
+            } else {
+                // 샘플 데이터
+                const today = new Date();
+                const todayStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+                
+                const sampleData = [
+                    [todayStr, '점심', 50, '샘플 데이터 - 날씨가 추워서 따뜻한 음식 선호', '쌀', 10, 'kg', 2, 8, '80.0'],
+                    [todayStr, '점심', 50, '샘플 데이터 - 날씨가 추워서 따뜻한 음식 선호', '김치', 5, '포기', 1, 4, '80.0'],
+                    [todayStr, '점심', 50, '샘플 데이터 - 날씨가 추워서 따뜻한 음식 선호', '돼지고기', 3, 'kg', 0.5, 2.5, '83.3'],
+                    [todayStr, '점심', 50, '샘플 데이터 - 날씨가 추워서 따뜻한 음식 선호', '양파', 2, 'kg', 0.3, 1.7, '85.0'],
+                    [todayStr, '점심', 50, '샘플 데이터 - 날씨가 추워서 따뜻한 음식 선호', '당근', 1.5, 'kg', 0.2, 1.3, '86.7']
+                ];
+                
+                sampleData.forEach(row => {
+                    htmlContent += `
+                        <tr>
+                            <td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td>
+                            <td>${row[4]}</td><td>${row[5]}</td><td>${row[6]}</td><td>${row[7]}</td>
+                            <td>${row[8]}</td><td>${row[9]}</td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            htmlContent += `
+                                    </tbody>
+                                </table>
+                            </div>
+            `;
+            
+            // 요약 통계 테이블
+            htmlContent += generateExcelSummaryTable(hasData);
+            
+            // 추천 발주량 테이블
+            htmlContent += generateExcelRecommendationTable(hasData);
+            
+            // 미래 예측 테이블
+            htmlContent += generateExcelPredictionTable(hasData);
+            
+            htmlContent += `
+                            <div class="highlight-box">
+                                <h3 style="color: #d63031; margin-bottom: 10px;">🎯 엑셀 활용 팁</h3>
+                                <p><strong>피벗 테이블:</strong> 식재료별, 날짜별 분석에 활용하세요</p>
+                                <p><strong>차트 생성:</strong> 소비율 데이터로 트렌드 차트를 만들어보세요</p>
+                                <p><strong>조건부 서식:</strong> 소비율이 높은 항목을 색상으로 강조하세요</p>
+                            </div>
+                        </div>
+                        
+                        <div class="footer">
+                            <p><strong>🍽️ 식수 계산 관리 시스템</strong></p>
+                            <p>위 데이터를 엑셀에 복사해서 더 자세한 분석과 차트 작성에 활용하세요!</p>
+                            ${!hasData ? '<p style="color: #dc3545;"><strong>※ 위 데이터는 샘플입니다. 실제 데이터를 입력하고 저장한 후 다시 내보내기 해주세요!</strong></p>' : ''}
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            return htmlContent;
+        }
+        
+        // 엑셀용 요약 통계 테이블 생성
+        function generateExcelSummaryTable(hasData) {
+            let summaryHTML = `
+                <div class="section">
+                    <div class="section-title">📈 요약 통계 (통계 시트용)</div>
+                    <table class="summary-table">
+                        <thead>
+                            <tr>
+                                <th>식재료명</th>
+                                <th>총 발주량</th>
+                                <th>총 소비량</th>
+                                <th>총 남은량</th>
+                                <th>평균 소비율(%)</th>
+                                <th>1인당 평균 소비량</th>
+                                <th>단위</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            if (hasData) {
+                const ingredientStats = {};
+                
+                Object.keys(mealData).forEach(date => {
+                    const data = mealData[date];
+                    data.ingredients.forEach(ingredient => {
+                        if (!ingredientStats[ingredient.name]) {
+                            ingredientStats[ingredient.name] = {
+                                unit: ingredient.unit,
+                                totalOrder: 0,
+                                totalConsumption: 0,
+                                totalRemaining: 0,
+                                consumptionRates: [],
+                                totalMealCount: 0,
+                                dataCount: 0
+                            };
+                        }
+                        
+                        const stats = ingredientStats[ingredient.name];
+                        stats.totalOrder += ingredient.orderAmount;
+                        stats.totalConsumption += (ingredient.orderAmount - ingredient.remainingAmount);
+                        stats.totalRemaining += ingredient.remainingAmount;
+                        stats.totalMealCount += data.mealCount;
+                        stats.dataCount += 1;
+                        
+                        if (ingredient.orderAmount > 0) {
+                            const rate = (ingredient.orderAmount - ingredient.remainingAmount) / ingredient.orderAmount * 100;
+                            stats.consumptionRates.push(rate);
+                        }
+                    });
+                });
+                
+                Object.keys(ingredientStats).forEach(ingredientName => {
+                    const stats = ingredientStats[ingredientName];
+                    const avgConsumptionRate = stats.consumptionRates.length > 0 ? 
+                        (stats.consumptionRates.reduce((sum, rate) => sum + rate, 0) / stats.consumptionRates.length).toFixed(1) : '0.0';
+                    const avgMealCount = stats.totalMealCount / stats.dataCount;
+                    const avgConsumptionPerPerson = avgMealCount > 0 ? (stats.totalConsumption / stats.totalMealCount * stats.dataCount).toFixed(2) : '0.00';
+                    
+                    summaryHTML += `
+                        <tr>
+                            <td>${ingredientName}</td>
+                            <td>${stats.totalOrder}</td>
+                            <td>${stats.totalConsumption}</td>
+                            <td>${stats.totalRemaining}</td>
+                            <td>${avgConsumptionRate}</td>
+                            <td>${avgConsumptionPerPerson}</td>
+                            <td>${stats.unit}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                // 샘플 통계 데이터
+                const sampleStats = [
+                    ['쌀', 30, 24, 6, '80.0', '0.16', 'kg'],
+                    ['김치', 15, 12, 3, '80.0', '0.08', '포기'],
+                    ['돼지고기', 9, 7.5, 1.5, '83.3', '0.05', 'kg'],
+                    ['양파', 6, 5.1, 0.9, '85.0', '0.034', 'kg'],
+                    ['당근', 4.5, 3.9, 0.6, '86.7', '0.026', 'kg']
+                ];
+                
+                sampleStats.forEach(row => {
+                    summaryHTML += `
+                        <tr>
+                            <td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td>
+                            <td>${row[4]}</td><td>${row[5]}</td><td>${row[6]}</td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            summaryHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return summaryHTML;
+        }
+        
+        // 엑셀용 추천 발주량 테이블 생성
+        function generateExcelRecommendationTable(hasData) {
+            let recommendationHTML = `
+                <div class="section">
+                    <div class="section-title">🔮 추천 발주량 (추천량 시트용)</div>
+                    <table class="recommendation-table">
+                        <thead>
+                            <tr>
+                                <th>식재료명</th>
+                                <th>단위</th>
+                                <th>소규모(30명)</th>
+                                <th>중규모(50명)</th>
+                                <th>대규모(100명)</th>
+                                <th>대형(150명)</th>
+                                <th>1인당 기준량</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            if (hasData) {
+                const ingredientStats = {};
+                
+                Object.keys(mealData).forEach(date => {
+                    const data = mealData[date];
+                    data.ingredients.forEach(ingredient => {
+                        if (ingredient.orderAmount > 0 && data.mealCount > 0) {
+                            if (!ingredientStats[ingredient.name]) {
+                                ingredientStats[ingredient.name] = {
+                                    unit: ingredient.unit,
+                                    consumptions: []
+                                };
+                            }
+                            
+                            const consumptionPerPerson = (ingredient.orderAmount - ingredient.remainingAmount) / data.mealCount;
+                            ingredientStats[ingredient.name].consumptions.push(consumptionPerPerson);
+                        }
+                    });
+                });
+                
+                Object.keys(ingredientStats).forEach(ingredientName => {
+                    const stats = ingredientStats[ingredientName];
+                    const avgConsumptionPerPerson = stats.consumptions.reduce((sum, c) => sum + c, 0) / stats.consumptions.length;
+                    
+                    recommendationHTML += `
+                        <tr>
+                            <td>${ingredientName}</td>
+                            <td>${stats.unit}</td>
+                            <td>${Math.ceil(avgConsumptionPerPerson * 30 * 1.1)}</td>
+                            <td>${Math.ceil(avgConsumptionPerPerson * 50 * 1.1)}</td>
+                            <td>${Math.ceil(avgConsumptionPerPerson * 100 * 1.1)}</td>
+                            <td>${Math.ceil(avgConsumptionPerPerson * 150 * 1.1)}</td>
+                            <td>${avgConsumptionPerPerson.toFixed(3)}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                // 샘플 추천 데이터
+                const sampleRecommendations = [
+                    ['쌀', 'kg', 6, 9, 18, 27, '0.160'],
+                    ['김치', '포기', 3, 5, 9, 14, '0.080'],
+                    ['돼지고기', 'kg', 2, 3, 6, 9, '0.050'],
+                    ['양파', 'kg', 2, 2, 4, 6, '0.034'],
+                    ['당근', 'kg', 1, 2, 3, 5, '0.026']
+                ];
+                
+                sampleRecommendations.forEach(row => {
+                    recommendationHTML += `
+                        <tr>
+                            <td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td>
+                            <td>${row[4]}</td><td>${row[5]}</td><td>${row[6]}</td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            recommendationHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return recommendationHTML;
+        }
+        
+        // 엑셀용 미래 예측 테이블 생성
+        function generateExcelPredictionTable(hasData) {
+            let predictionHTML = `
+                <div class="section">
+                    <div class="section-title">🔮 미래 예측 (예측 시트용)</div>
+                    <table class="recommendation-table">
+                        <thead>
+                            <tr>
+                                <th>식재료명</th>
+                                <th>단위</th>
+                                <th>예측 기준</th>
+                                <th>20% 적은 식수</th>
+                                <th>평균 식수</th>
+                                <th>20% 많은 식수</th>
+                                <th>50% 많은 식수</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            if (hasData) {
+                const recentDates = Object.keys(mealData).sort().slice(-5);
+                const ingredientPredictions = {};
+                
+                recentDates.forEach(date => {
+                    const data = mealData[date];
+                    data.ingredients.forEach(ingredient => {
+                        if (ingredient.orderAmount > 0 && data.mealCount > 0) {
+                            if (!ingredientPredictions[ingredient.name]) {
+                                ingredientPredictions[ingredient.name] = {
+                                    unit: ingredient.unit,
+                                    consumptions: [],
+                                    mealCounts: []
+                                };
+                            }
+                            
+                            const consumptionPerPerson = (ingredient.orderAmount - ingredient.remainingAmount) / data.mealCount;
+                            ingredientPredictions[ingredient.name].consumptions.push(consumptionPerPerson);
+                            ingredientPredictions[ingredient.name].mealCounts.push(data.mealCount);
+                        }
+                    });
+                });
+                
+                Object.keys(ingredientPredictions).forEach(ingredientName => {
+                    const predictions = ingredientPredictions[ingredientName];
+                    const avgConsumptionPerPerson = predictions.consumptions.reduce((sum, c) => sum + c, 0) / predictions.consumptions.length;
+                    const avgMealCount = predictions.mealCounts.reduce((sum, c) => sum + c, 0) / predictions.mealCounts.length;
+                    
+                    predictionHTML += `
+                        <tr>
+                            <td>${ingredientName}</td>
+                            <td>${predictions.unit}</td>
+                            <td>최근 ${predictions.consumptions.length}일</td>
+                            <td>${Math.ceil(avgConsumptionPerPerson * Math.ceil(avgMealCount * 0.8) * 1.1)}</td>
+                            <td>${Math.ceil(avgConsumptionPerPerson * Math.round(avgMealCount) * 1.1)}</td>
+                            <td>${Math.ceil(avgConsumptionPerPerson * Math.ceil(avgMealCount * 1.2) * 1.1)}</td>
+                            <td>${Math.ceil(avgConsumptionPerPerson * Math.ceil(avgMealCount * 1.5) * 1.1)}</td>
+                        </tr>
+                    `;
+                });
+            } else {
+                // 샘플 예측 데이터
+                const samplePredictions = [
+                    ['쌀', 'kg', '최근 5일', 8, 9, 11, 14],
+                    ['김치', '포기', '최근 5일', 4, 5, 6, 7],
+                    ['돼지고기', 'kg', '최근 5일', 2, 3, 4, 5],
+                    ['양파', 'kg', '최근 5일', 2, 2, 3, 4],
+                    ['당근', 'kg', '최근 5일', 1, 2, 2, 3]
+                ];
+                
+                samplePredictions.forEach(row => {
+                    predictionHTML += `
+                        <tr>
+                            <td>${row[0]}</td><td>${row[1]}</td><td>${row[2]}</td><td>${row[3]}</td>
+                            <td>${row[4]}</td><td>${row[5]}</td><td>${row[6]}</td>
+                        </tr>
+                    `;
+                });
+            }
+            
+            predictionHTML += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+            
+            return predictionHTML;
+        }
+        
+        // 메시지 표시
+        function showMessage(message, type) {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.textContent = message;
+            statusMessage.className = `status-message ${type}`;
+            statusMessage.classList.add('show');
+            
+            setTimeout(() => {
+                statusMessage.classList.remove('show');
+            }, 3000);
+        }
+        
+        // 페이지 로드 시 오늘 날짜 선택
+        window.addEventListener('load', function() {
+            const today = new Date();
+            const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+            selectDate(todayKey, today.getDate());
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97ae4c69551bd1e7',t:'MTc1NzE2NTE5Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
